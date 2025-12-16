@@ -1,6 +1,7 @@
 import { Body, Controller, Get, HttpCode, HttpStatus, Param, ParseIntPipe, Post, Put } from "@nestjs/common";
 import { UsuarioService } from "../services/usuario.service";
 import { Usuario } from "../entities/usuario.entity";
+import { UsuarioLogin } from "../../auth/entities/usuarioLogin.entity";
 
 
 @Controller("/usuarios")
@@ -30,6 +31,12 @@ export class UsuarioController{
     @HttpCode(HttpStatus.OK)
     async update(@Body() usuario: Usuario): Promise<Usuario>{
         return this.usuarioService.update(usuario)
+    }
+
+    @Post('/logar')
+    @HttpCode(HttpStatus.OK)
+    async autenticar(@Body() usuarioLogin: UsuarioLogin): Promise<Usuario>{
+        return this.usuarioService.autenticar(usuarioLogin)
     }
 
 }

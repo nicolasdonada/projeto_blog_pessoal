@@ -3,6 +3,7 @@ import { InjectRepository } from '@nestjs/typeorm';
 import { Repository } from 'typeorm';
 import { Usuario } from '../entities/usuario.entity';
 import { Bcrypt } from '../../auth/bcrypt/bcrypt';
+import { UsuarioLogin } from '../../auth/entities/usuarioLogin.entity';
 
 @Injectable()
 export class UsuarioService {
@@ -63,6 +64,22 @@ export class UsuarioService {
 
         usuario.senha = await this.bcrypt.criptografarSenha(usuario.senha)
         return await this.usuarioRepository.save(usuario);
+
+    }
+
+    async autenticar(usuarioLogin: UsuarioLogin): Promise<Usuario> {
+
+        const buscaUsuario = await this.findByUsuario(usuarioLogin.usuario);
+
+        if (!buscaUsuario)
+            throw new HttpException('Usuário não encontrado!', HttpStatus.NOT_FOUND);
+
+        const match = await this.bcrypt.compararSenhas(usuarioLogin.senha, buscaUsuario.senha);
+
+        if (!match)
+            throw new HttpException('Usuário ou senha incorretos!', HttpStatus.UNAUTHORIZED);
+
+        return buscaUsuario;
 
     }
 
